@@ -1,0 +1,311 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AuthProvider {
+  local
+  google
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+enum ActivityLevel {
+  sedentary
+  light
+  moderate
+  active
+  very_active
+}
+
+enum PreparationState {
+  raw
+  cooked
+  prepared
+}
+
+enum FoodSource {
+  open_food_facts
+  user_custom
+}
+
+enum MealType {
+  breakfast
+  lunch
+  dinner
+  snack
+}
+
+model User {
+  id           String       @id @default(uuid()) @db.Uuid
+  email        String       @unique
+  name         String
+  passwordHash String?      @map("password_hash")
+  authProvider AuthProvider @default(local) @map("auth_provider")
+  providerId   String?      @map("provider_id")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  profile          UserProfile?
+  goals            UserGoal?
+  customFoods      Food[]            @relation("UserCustomFoods")
+  meals            Meal[]
+  favoriteFoods    FavoriteFood[]
+  customRecipes    CustomRecipe[]
+  weightHistory    WeightHistory[]
+  bodyMeasurements BodyMeasurement[]
+  waterLogs        WaterLog[]
+  exerciseLogs     ExerciseLog[]
+
+  @@unique([authProvider, providerId])
+  @@map("users")
+}
+
+model UserProfile {
+  id              String         @id @default(uuid()) @db.Uuid
+  userId          String         @unique @map("user_id") @db.Uuid
+  age             Int?
+  gender          Gender?
+  heightCm        Decimal?       @map("height_cm") @db.Decimal(6, 2)
+  currentWeightKg Decimal?       @map("current_weight_kg") @db.Decimal(6, 2)
+  bodyFatPct      Decimal?       @map("body_fat_pct") @db.Decimal(5, 2)
+  activityLevel   ActivityLevel? @default(moderate) @map("activity_level")
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model UserGoal {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @unique @map("user_id") @db.Uuid
+  dailyCalories  Int      @default(2000) @map("daily_calories")
+  proteinG       Int      @default(150) @map("protein_g")
+  carbsG         Int      @default(200) @map("carbs_g")
+  fatG           Int      @default(65) @map("fat_g")
+  targetWeightKg Decimal? @map("target_weight_kg") @db.Decimal(6, 2)
+  dailyWaterMl   Int      @default(2500) @map("daily_water_ml")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_goals")
+}
+
+model FoodCategory {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  foods Food[]
+
+  @@map("food_categories")
+}
+
+model Food {
+  id               String           @id @default(uuid()) @db.Uuid
+  name             String
+  normalizedName   String           @map("normalized_name")
+  brand            String?
+  normalizedBrand  String?          @map("normalized_brand")
+  categoryId       String?          @map("category_id") @db.Uuid
+  preparationState PreparationState @default(prepared) @map("preparation_state")
+  source           FoodSource       @default(open_food_facts)
+  externalId       String?          @map("external_id")
+  createdByUserId  String?          @map("created_by_user_id") @db.Uuid
+  imageUrl         String?          @map("image_url")
+  caloriesPer100g  Decimal?         @map("calories_per_100g") @db.Decimal(10, 2)
+  proteinPer100g   Decimal?         @map("protein_per_100g") @db.Decimal(10, 2)
+  carbsPer100g     Decimal?         @map("carbs_per_100g") @db.Decimal(10, 2)
+  fatPer100g       Decimal?         @map("fat_per_100g") @db.Decimal(10, 2)
+  fiberPer100g     Decimal?         @map("fiber_per_100g") @db.Decimal(10, 2)
+  lastSyncedAt     DateTime?        @map("last_synced_at") @db.Timestamptz(3)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category          FoodCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdByUser     User?              @relation("UserCustomFoods", fields: [createdByUserId], references: [id], onDelete: Cascade)
+  barcodes          FoodBarcode[]
+  servings          FoodServing[]
+  mealEntries       MealEntry[]
+  favoritedBy       FavoriteFood[]
+  recipeIngredients RecipeIngredient[]
+
+  @@unique([source, externalId])
+  @@index([normalizedName])
+  @@index([normalizedBrand])
+  @@index([createdByUserId])
+  @@map("foods")
+}
+
+model FoodBarcode {
+  id        String   @id @default(uuid()) @db.Uuid
+  foodId    String   @map("food_id") @db.Uuid
+  barcode   String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  food Food @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@index([foodId])
+  @@map("food_barcodes")
+}
+
+model FoodServing {
+  id        String   @id @default(uuid()) @db.Uuid
+  foodId    String   @map("food_id") @db.Uuid
+  label     String
+  grams     Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  food Food @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@index([foodId])
+  @@map("food_servings")
+}
+
+model Meal {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  date      DateTime @db.Date
+  mealType  MealType @map("meal_type")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries MealEntry[]
+
+  @@unique([userId, date, mealType])
+  @@index([userId, date])
+  @@map("meals")
+}
+
+model MealEntry {
+  id               String           @id @default(uuid()) @db.Uuid
+  mealId           String           @map("meal_id") @db.Uuid
+  foodId           String?          @map("food_id") @db.Uuid
+  foodNameSnapshot String           @map("food_name_snapshot")
+  brandSnapshot    String?          @map("brand_snapshot")
+  prepSnapshot     PreparationState @default(prepared) @map("prep_snapshot")
+  grams            Decimal          @db.Decimal(10, 2)
+  servingLabel     String?          @map("serving_label")
+  caloriesSnapshot Decimal?         @map("calories_snapshot") @db.Decimal(10, 2)
+  proteinSnapshot  Decimal?         @map("protein_snapshot") @db.Decimal(10, 2)
+  carbsSnapshot    Decimal?         @map("carbs_snapshot") @db.Decimal(10, 2)
+  fatSnapshot      Decimal?         @map("fat_snapshot") @db.Decimal(10, 2)
+  loggedAt         DateTime         @default(now()) @map("logged_at") @db.Timestamptz(3)
+
+  meal Meal  @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  food Food? @relation(fields: [foodId], references: [id], onDelete: SetNull)
+
+  @@index([mealId])
+  @@index([foodId])
+  @@map("meal_entries")
+}
+
+model FavoriteFood {
+  userId    String   @map("user_id") @db.Uuid
+  foodId    String   @map("food_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food Food @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@id([userId, foodId])
+  @@map("favorite_foods")
+}
+
+model CustomRecipe {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  name          String
+  description   String?
+  servingsCount Int      @default(1) @map("servings_count")
+  totalGrams    Decimal  @default(0) @map("total_grams") @db.Decimal(10, 2)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredients RecipeIngredient[]
+
+  @@index([userId])
+  @@map("custom_recipes")
+}
+
+model RecipeIngredient {
+  id       String  @id @default(uuid()) @db.Uuid
+  recipeId String  @map("recipe_id") @db.Uuid
+  foodId   String  @map("food_id") @db.Uuid
+  grams    Decimal @db.Decimal(10, 2)
+
+  recipe CustomRecipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  food   Food         @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId])
+  @@map("recipe_ingredients")
+}
+
+model WeightHistory {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  weightKg   Decimal  @map("weight_kg") @db.Decimal(6, 2)
+  note       String?
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, recordedAt])
+  @@map("weight_history")
+}
+
+model BodyMeasurement {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  waistCm    Decimal? @map("waist_cm") @db.Decimal(6, 2)
+  hipCm      Decimal? @map("hip_cm") @db.Decimal(6, 2)
+  chestCm    Decimal? @map("chest_cm") @db.Decimal(6, 2)
+  bodyFatPct Decimal? @map("body_fat_pct") @db.Decimal(5, 2)
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, recordedAt])
+  @@map("body_measurements")
+}
+
+model WaterLog {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   String   @map("user_id") @db.Uuid
+  amountMl Int      @map("amount_ml")
+  loggedAt DateTime @default(now()) @map("logged_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, loggedAt])
+  @@map("water_logs")
+}
+
+model ExerciseLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  name           String
+  durationMin    Int      @map("duration_min")
+  caloriesBurned Int      @map("calories_burned")
+  loggedAt       DateTime @default(now()) @map("logged_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, loggedAt])
+  @@map("exercise_logs")
+}
