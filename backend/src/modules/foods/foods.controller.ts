@@ -8,6 +8,7 @@ import {
   toggleFavoriteFood,
   upsertFoodServing,
 } from './foods.service';
+import { analyzeFoodImage } from './foodVision.service';
 
 export async function searchFoodsController(req: Request, res: Response, next: NextFunction) {
   try {
@@ -70,6 +71,15 @@ export async function upsertFoodServingController(req: Request, res: Response, n
   try {
     const food = await upsertFoodServing(req.user!.id, String(req.params.id), req.body);
     res.json({ food });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function analyzeFoodImageController(req: Request, res: Response, next: NextFunction) {
+  try {
+    const analysis = await analyzeFoodImage(req.body);
+    res.json({ analysis });
   } catch (err) {
     next(err);
   }

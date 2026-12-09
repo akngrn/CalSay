@@ -1,13 +1,24 @@
-import { Food, FoodBarcode, FoodServing, Prisma } from '@prisma/client';
+import { Food, FoodBarcode, FoodServing, FoodSource, Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { AppError } from '../../middleware/errorHandler';
 import { normalizeTurkish } from '../../utils/text';
-import { ExternalFoodItem, FoodDataProvider } from './foodProvider.interface';
+import { FatSecretProvider } from './fatsecret.provider';
+import { ExternalFoodItem } from './foodProvider.interface';
+import {
+  buildSearchTokenGroups,
+  buildTokenizedFoodSearchWhere,
+  scoreFoodSearchMatch,
+} from './foodSearchTokens';
 import { CreateCustomFoodInput, UpsertFoodServingInput } from './foods.schema';
 import { OpenFoodFactsProvider } from './openFoodFacts.provider';
 import { WHOLE_FOODS_PREFIX, ensureWholeFoodsCatalog } from './wholeFoodsCatalog';
 
-const activeProvider: FoodDataProvider = new OpenFoodFactsProvider();
+const openFoodFactsProvider = new OpenFoodFactsProvider();
+const fatSecretProvider = new FatSecretProvider();
+
+const publicOrUserFoodFilter = (userId: string): Prisma.FoodWhereInput => ({
+  OR: [{ source: { not: 'user_custom' } }, { source: 'user_custom', createdByUserId: userId }],
+});
 
 type FoodWithRelations = Food & {
   barcodes: FoodBarcode[];
@@ -43,14 +54,17 @@ export function serializeFood(food: FoodWithRelations, isFavorite = false) {
   };
 }
 
-async function cacheExternalFood(item: ExternalFoodItem): Promise<FoodWithRelations> {
+async function cacheExternalFood(
+  item: ExternalFoodItem,
+  source: FoodSource = 'open_food_facts',
+): Promise<FoodWithRelations> {
   const normalizedName = normalizeTurkish(item.name);
   const normalizedBrand = item.brand ? normalizeTurkish(item.brand) : null;
 
   const food = await prisma.food.upsert({
     where: {
       source_externalId: {
-        source: 'open_food_facts',
+        source,
         externalId: item.externalId,
       },
     },
@@ -73,7 +87,7 @@ async function cacheExternalFood(item: ExternalFoodItem): Promise<FoodWithRelati
       normalizedName,
       brand: item.brand,
       normalizedBrand,
-      source: 'open_food_facts',
+      source,
       externalId: item.externalId,
       imageUrl: item.imageUrl,
       preparationState: item.preparationState,
@@ -137,47 +151,17 @@ export async function searchFoods(
   }
 
   const normalizedQuery = normalizeTurkish(trimmed);
-  let externalUnavailable = false;
-
-  // Ensure built-in fruits & vegetables are synced, and query Open Food Facts in parallel
-  const [, externalResult] = await Promise.all([
-    ensureWholeFoodsCatalog(),
-    activeProvider.search(trimmed, page, pageSize),
-  ]);
-  externalUnavailable = externalResult.providerUnavailable;
-
-  if (externalResult.items.length > 0) {
-    await Promise.all(
-      externalResult.items.map((item) =>
-        cacheExternalFood(item).catch((err) => {
-          console.warn('Failed to cache OFF item:', err.message);
-          return null;
-        }),
-      ),
-    );
-  }
+  const tokenGroups = buildSearchTokenGroups(trimmed);
+  await ensureWholeFoodsCatalog();
 
   const skip = (page - 1) * pageSize;
   const whereClause: Prisma.FoodWhereInput = {
-    AND: [
-      {
-        OR: [
-          { source: 'open_food_facts' },
-          { source: 'user_custom', createdByUserId: userId },
-        ],
-      },
-      {
-        OR: [
-          { normalizedName: { contains: normalizedQuery, mode: 'insensitive' } },
-          { normalizedBrand: { contains: normalizedQuery, mode: 'insensitive' } },
-        ],
-      },
-    ],
+    AND: [publicOrUserFoodFilter(userId), buildTokenizedFoodSearchWhere(trimmed)],
   };
 
   const fetchTake = page === 1 ? Math.max(pageSize * 3, 60) : pageSize;
 
-  const [rawLocalItems, totalLocal, favorites] = await Promise.all([
+  let [rawLocalItems, totalLocal, favorites] = await Promise.all([
     prisma.food.findMany({
       where: whereClause,
       include: { barcodes: true, servings: true },
@@ -192,18 +176,47 @@ export async function searchFoods(
     }),
   ]);
 
+  let externalUnavailable = false;
+
+  // Cache-Aside: Only query external API (FatSecret first, OFF fallback) when local DB has no match
+  if (page === 1 && totalLocal === 0) {
+    const provider = fatSecretProvider.isConfigured()
+      ? fatSecretProvider
+      : openFoodFactsProvider;
+    const targetSource: FoodSource = fatSecretProvider.isConfigured()
+      ? 'fatsecret'
+      : 'open_food_facts';
+
+    const externalResult = await provider.search(trimmed, 1, pageSize);
+    externalUnavailable = externalResult.providerUnavailable;
+
+    if (externalResult.items.length > 0) {
+      const cachedItems = (
+        await Promise.all(
+          externalResult.items.map((item) =>
+            cacheExternalFood(item, targetSource).catch((err) => {
+              console.warn(`Failed to cache ${targetSource} item:`, err.message);
+              return null;
+            }),
+          ),
+        )
+      ).filter((item): item is FoodWithRelations => item !== null);
+
+      rawLocalItems = cachedItems;
+      totalLocal = cachedItems.length;
+    }
+  }
+
   const localItems =
     page === 1
       ? rawLocalItems
           .sort((a, b) => {
-            const score = (f: FoodWithRelations) => {
-              let s = 0;
-              if (f.normalizedName === normalizedQuery) s += 100;
-              else if (f.normalizedName.startsWith(normalizedQuery)) s += 40;
-              if (f.externalId?.startsWith(WHOLE_FOODS_PREFIX)) s += 50;
-              if (f.source === 'user_custom') s += 30;
-              return s;
-            };
+            const score = (f: FoodWithRelations) =>
+              scoreFoodSearchMatch(f.normalizedName, normalizedQuery, tokenGroups, {
+                isWholeFood: Boolean(f.externalId?.startsWith(WHOLE_FOODS_PREFIX)),
+                isUserCustom: f.source === 'user_custom',
+                isUsda: f.source === 'usda',
+              });
             return score(b) - score(a);
           })
           .slice(0, pageSize)
@@ -216,7 +229,7 @@ export async function searchFoods(
     page,
     pageSize,
     totalLocal,
-    hasMore: skip + localItems.length < totalLocal || (!externalUnavailable && externalResult.items.length === pageSize),
+    hasMore: skip + localItems.length < totalLocal,
     externalUnavailable,
   };
 }
@@ -224,8 +237,7 @@ export async function searchFoods(
 export async function getFoodById(userId: string, foodId: string) {
   const food = await prisma.food.findFirst({
     where: {
-      id: foodId,
-      OR: [{ source: 'open_food_facts' }, { createdByUserId: userId }],
+      AND: [{ id: foodId }, publicOrUserFoodFilter(userId)],
     },
     include: { barcodes: true, servings: true },
   });
@@ -254,7 +266,7 @@ export async function findFoodByBarcode(userId: string, barcode: string) {
 
   if (
     localBarcode &&
-    (localBarcode.food.source === 'open_food_facts' ||
+    (localBarcode.food.source !== 'user_custom' ||
       localBarcode.food.createdByUserId === userId)
   ) {
     const fav = await prisma.favoriteFood.findUnique({
@@ -266,7 +278,7 @@ export async function findFoodByBarcode(userId: string, barcode: string) {
     };
   }
 
-  const external = await activeProvider.findByBarcode(cleanBarcode);
+  const external = await openFoodFactsProvider.findByBarcode(cleanBarcode);
   if (!external.item) {
     return {
       food: null,
@@ -341,8 +353,7 @@ export async function getFavoriteFoods(userId: string) {
 export async function toggleFavoriteFood(userId: string, foodId: string) {
   const food = await prisma.food.findFirst({
     where: {
-      id: foodId,
-      OR: [{ source: 'open_food_facts' }, { createdByUserId: userId }],
+      AND: [{ id: foodId }, publicOrUserFoodFilter(userId)],
     },
   });
 
@@ -374,8 +385,7 @@ export async function upsertFoodServing(
 ) {
   const food = await prisma.food.findFirst({
     where: {
-      id: foodId,
-      OR: [{ source: 'open_food_facts' }, { createdByUserId: userId }],
+      AND: [{ id: foodId }, publicOrUserFoodFilter(userId)],
     },
     include: { servings: true },
   });

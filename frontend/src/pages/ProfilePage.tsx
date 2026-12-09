@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calculator, Info, ShieldAlert } from 'lucide-react';
+import { Calculator, Info, ShieldAlert, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
@@ -54,6 +55,7 @@ const ACTIVITY_OPTIONS = [
 
 export function ProfilePage() {
   const queryClient = useQueryClient();
+  const outletContext = useOutletContext<{ openOnboardingWizard?: () => void } | null>();
   const profileQuery = useQuery({
     queryKey: ['user-profile'],
     queryFn: () => apiRequest<ProfileResponse>('/users/me'),
@@ -221,13 +223,26 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">
-          Profil & Ayarlar
-        </h1>
-        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Kişisel ölçümlerinizi güncelleyin, BMR/TDEE tahmini alın ve günlük hedeflerinizi belirleyin.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">
+            Profil & Ayarlar
+          </h1>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+            Kişisel ölçümlerinizi güncelleyin, BMR/TDEE tahmini alın ve günlük hedeflerinizi belirleyin.
+          </p>
+        </div>
+        {outletContext?.openOnboardingWizard ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={outletContext.openOnboardingWizard}
+          >
+            <Sparkles className="h-4 w-4 text-[var(--color-primary)]" />
+            Kurulum Sihirbazı
+          </Button>
+        ) : null}
       </div>
 
       {message ? (

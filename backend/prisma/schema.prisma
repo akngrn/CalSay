@@ -34,6 +34,8 @@ enum PreparationState {
 
 enum FoodSource {
   open_food_facts
+  usda
+  fatsecret
   user_custom
 }
 

@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BookOpen,
+  HelpCircle,
   LayoutDashboard,
   Leaf,
   LogOut,
@@ -12,7 +13,14 @@ import {
   TrendingUp,
   User,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { AppTourModal } from '../components/AppTourModal';
+import {
+  OnboardingWizard,
+  isOnboardingDismissed,
+  isProfileIncomplete,
+} from '../components/onboarding/OnboardingWizard';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -30,6 +38,18 @@ export function AppLayout() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+
+  useEffect(() => {
+    if (!user) {
+      setWizardOpen(false);
+      return;
+    }
+    if (isProfileIncomplete(user.profile) && !isOnboardingDismissed(user.id)) {
+      setWizardOpen(true);
+    }
+  }, [user]);
 
   const handleLogout = async () => {
     await logout();
@@ -47,15 +67,26 @@ export function AppLayout() {
             </div>
             <span className="text-lg font-bold tracking-tight">CalSay</span>
           </div>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
-            aria-label={theme === 'dark' ? 'Açık tema' : 'Koyu tema'}
-            title={theme === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'}
-          >
-            {theme === 'dark' ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setTourOpen(true)}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
+              aria-label="Hangi tuş ne işe yarar?"
+              title="Hangi tuş ne işe yarar?"
+            >
+              <HelpCircle className="h-4.5 w-4.5" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
+              aria-label={theme === 'dark' ? 'Açık tema' : 'Koyu tema'}
+              title={theme === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'}
+            >
+              {theme === 'dark' ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
+            </button>
+          </div>
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-4">
@@ -113,6 +144,15 @@ export function AppLayout() {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            onClick={() => setTourOpen(true)}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)]"
+            aria-label="Hangi tuş ne işe yarar?"
+            title="Hangi tuş ne işe yarar?"
+          >
+            <HelpCircle className="h-4.5 w-4.5" />
+          </button>
+          <button
+            type="button"
             onClick={toggleTheme}
             className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)]"
             aria-label={theme === 'dark' ? 'Açık tema' : 'Koyu tema'}
@@ -140,9 +180,15 @@ export function AppLayout() {
       {/* Main Content */}
       <main className="pb-24 lg:pb-10 lg:pl-64">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-          <Outlet />
+          <Outlet context={{ openOnboardingWizard: () => setWizardOpen(true) }} />
         </div>
       </main>
+
+      {wizardOpen && user ? (
+        <OnboardingWizard user={user} onClose={() => setWizardOpen(false)} />
+      ) : null}
+
+      {tourOpen ? <AppTourModal onClose={() => setTourOpen(false)} /> : null}
 
       {/* Mobile Bottom Navigation */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-border)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)] lg:hidden">

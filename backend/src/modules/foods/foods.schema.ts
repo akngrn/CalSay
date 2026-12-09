@@ -24,5 +24,16 @@ export const upsertFoodServingSchema = z.object({
   grams: z.number().positive('Gramaj 0’dan büyük olmalıdır.').max(5000, 'Gramaj en fazla 5000 g olabilir.'),
 });
 
+export const analyzeFoodImageSchema = z.object({
+  imageBase64: z
+    .string()
+    .trim()
+    .min(100, 'Geçerli bir görsel yükleyiniz.')
+    .max(3_200_000, 'Görsel boyutu çok büyük (maksimum ~2.3 MB).'),
+  mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']).default('image/jpeg'),
+  hint: z.string().trim().max(160).optional(),
+});
+
 export type CreateCustomFoodInput = z.infer<typeof createCustomFoodSchema>;
 export type UpsertFoodServingInput = z.infer<typeof upsertFoodServingSchema>;
+export type AnalyzeFoodImageInput = z.infer<typeof analyzeFoodImageSchema>;

@@ -8,6 +8,8 @@
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
+    "import:off": "tsx src/scripts/importOpenFoodFacts.ts",
+    "import:usda": "tsx src/scripts/importUsda.ts",
     "test": "vitest run"
   },
   "dependencies": {

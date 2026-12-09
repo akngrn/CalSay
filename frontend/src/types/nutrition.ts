@@ -1,5 +1,5 @@
 export type PreparationState = 'raw' | 'cooked' | 'prepared';
-export type FoodSource = 'open_food_facts' | 'user_custom';
+export type FoodSource = 'open_food_facts' | 'usda' | 'fatsecret' | 'user_custom';
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 
 export interface FoodServing {

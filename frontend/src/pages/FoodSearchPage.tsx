@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, ChefHat, Clock, Heart, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { AlertCircle, Camera, ChefHat, Clock, Heart, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CustomFoodModal } from '../components/nutrition/CustomFoodModal';
 import { CustomRecipeModal } from '../components/nutrition/CustomRecipeModal';
 import { FoodLogModal } from '../components/nutrition/FoodLogModal';
+import { FoodPhotoScanModal } from '../components/nutrition/FoodPhotoScanModal';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { apiRequest } from '../services/api';
@@ -60,6 +61,7 @@ export function FoodSearchPage() {
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [showRecipeModal, setShowRecipeModal] = useState(false);
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
   const [recipeMeal, setRecipeMeal] = useState<MealType>(defaultMeal);
   const [recipeFeedback, setRecipeFeedback] = useState<string | null>(null);
   const [recentTerms, setRecentTerms] = useState<string[]>(() => {
@@ -215,6 +217,10 @@ export function FoodSearchPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => setShowPhotoModal(true)}>
+            <Camera className="h-4 w-4" />
+            Fotoğraftan Tara
+          </Button>
           <Button
             size="sm"
             variant="secondary"
@@ -497,6 +503,18 @@ export function FoodSearchPage() {
 
       {showRecipeModal ? (
         <CustomRecipeModal onClose={() => setShowRecipeModal(false)} />
+      ) : null}
+
+      {showPhotoModal ? (
+        <FoodPhotoScanModal
+          defaultMeal={defaultMeal}
+          defaultDate={defaultDate}
+          onClose={() => setShowPhotoModal(false)}
+          onSearchFood={(foodName) => {
+            setQuery(foodName);
+            setActiveTab('search');
+          }}
+        />
       ) : null}
     </div>
   );

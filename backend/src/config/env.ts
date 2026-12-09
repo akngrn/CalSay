@@ -14,6 +14,12 @@ const envSchema = z.object({
   OPEN_FOOD_FACTS_USER_AGENT: z
     .string()
     .default('CalSay/1.0 (https://github.com/calsay-app)'),
+  FATSECRET_CLIENT_ID: z.string().optional().default(''),
+  FATSECRET_CLIENT_SECRET: z.string().optional().default(''),
+  FATSECRET_REGION: z.string().optional().default('TR'),
+  FATSECRET_LANGUAGE: z.string().optional().default('tr'),
+  GEMINI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().optional().default('gemini-3.5-flash-lite'),
 });
 
 const parsed = envSchema.safeParse(process.env);
