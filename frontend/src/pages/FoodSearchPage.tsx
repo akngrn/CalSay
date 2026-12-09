@@ -151,7 +151,7 @@ export function FoodSearchPage() {
   const renderFoodRow = (food: FoodItem) => (
     <div
       key={food.id}
-      className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm transition-colors hover:border-green-300"
+      className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm transition-colors hover:border-[var(--color-primary)]/60"
     >
       <button
         type="button"
@@ -178,9 +178,9 @@ export function FoodSearchPage() {
           <span className="font-semibold text-[var(--color-text-primary)]">
             {formatNutrient(food.caloriesPer100g, ' kcal')}
           </span>
-          <span className="text-[#3B82F6]">P: {formatNutrient(food.proteinPer100g, 'g')}</span>
-          <span className="text-[#F59E0B]">K: {formatNutrient(food.carbsPer100g, 'g')}</span>
-          <span className="text-[#A855F7]">Y: {formatNutrient(food.fatPer100g, 'g')}</span>
+          <span className="text-[var(--color-protein)]">P: {formatNutrient(food.proteinPer100g, 'g')}</span>
+          <span className="text-[var(--color-carbs)]">K: {formatNutrient(food.carbsPer100g, 'g')}</span>
+          <span className="text-[var(--color-fat)]">Y: {formatNutrient(food.fatPer100g, 'g')}</span>
         </div>
       </button>
 
@@ -250,7 +250,7 @@ export function FoodSearchPage() {
             if (activeTab !== 'search') setActiveTab('search');
           }}
           placeholder="Ürün adı veya marka yazın (örn. yulaf, yoğurt, Eti)..."
-          className="h-12 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] pr-4 pl-12 text-sm shadow-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-green-600/20"
+          className="h-12 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] pr-4 pl-12 text-sm shadow-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20"
         />
       </div>
 
@@ -450,13 +450,13 @@ export function FoodSearchPage() {
                     <span className="font-semibold text-[var(--color-text-primary)]">
                       {Math.round(recipe.perServing.calories)} kcal
                     </span>
-                    <span className="text-[#3B82F6]">
+                    <span className="text-[var(--color-protein)]">
                       P: {formatNutrient(recipe.perServing.protein, 'g')}
                     </span>
-                    <span className="text-[#F59E0B]">
+                    <span className="text-[var(--color-carbs)]">
                       K: {formatNutrient(recipe.perServing.carbs, 'g')}
                     </span>
-                    <span className="text-[#A855F7]">
+                    <span className="text-[var(--color-fat)]">
                       Y: {formatNutrient(recipe.perServing.fat, 'g')}
                     </span>
                   </div>

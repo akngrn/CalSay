@@ -263,9 +263,9 @@ export function CustomRecipeModal({ onClose, onCreated }: CustomRecipeModalProps
 
               <div className="flex flex-wrap gap-3 border-t border-[var(--color-border)] pt-2 text-xs tabular-nums">
                 <span className="font-bold">{Math.round(totalMacros.calories)} kcal</span>
-                <span className="text-[#3B82F6]">P: {formatNutrient(totalMacros.protein, 'g')}</span>
-                <span className="text-[#F59E0B]">K: {formatNutrient(totalMacros.carbs, 'g')}</span>
-                <span className="text-[#A855F7]">Y: {formatNutrient(totalMacros.fat, 'g')}</span>
+                <span className="text-[var(--color-protein)]">P: {formatNutrient(totalMacros.protein, 'g')}</span>
+                <span className="text-[var(--color-carbs)]">K: {formatNutrient(totalMacros.carbs, 'g')}</span>
+                <span className="text-[var(--color-fat)]">Y: {formatNutrient(totalMacros.fat, 'g')}</span>
               </div>
             </div>
           ) : null}

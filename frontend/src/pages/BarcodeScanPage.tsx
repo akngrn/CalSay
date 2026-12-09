@@ -213,15 +213,15 @@ export function BarcodeScanPage() {
                   <p className="mt-0.5 font-bold">{formatNutrient(foundFood.caloriesPer100g)}</p>
                 </div>
                 <div>
-                  <p className="text-[#3B82F6]">Protein</p>
+                  <p className="text-[var(--color-protein)]">Protein</p>
                   <p className="mt-0.5 font-bold">{formatNutrient(foundFood.proteinPer100g, 'g')}</p>
                 </div>
                 <div>
-                  <p className="text-[#F59E0B]">Karb</p>
+                  <p className="text-[var(--color-carbs)]">Karb</p>
                   <p className="mt-0.5 font-bold">{formatNutrient(foundFood.carbsPer100g, 'g')}</p>
                 </div>
                 <div>
-                  <p className="text-[#A855F7]">Yağ</p>
+                  <p className="text-[var(--color-fat)]">Yağ</p>
                   <p className="mt-0.5 font-bold">{formatNutrient(foundFood.fatPer100g, 'g')}</p>
                 </div>
               </div>

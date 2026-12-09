@@ -320,19 +320,19 @@ export function DashboardPage() {
               label="Protein"
               consumed={data?.macros.protein.consumed ?? 0}
               target={data?.macros.protein.target ?? 150}
-              color="#3B82F6"
+              color="var(--color-protein)"
             />
             <MacroProgress
               label="Karbonhidrat"
               consumed={data?.macros.carbs.consumed ?? 0}
               target={data?.macros.carbs.target ?? 200}
-              color="#F59E0B"
+              color="var(--color-carbs)"
             />
             <MacroProgress
               label="Yağ"
               consumed={data?.macros.fat.consumed ?? 0}
               target={data?.macros.fat.target ?? 65}
-              color="#A855F7"
+              color="var(--color-fat)"
             />
 
             {data && data.exercises.logs.length > 0 ? (
@@ -596,7 +596,7 @@ export function DashboardPage() {
                 }}
               />
               <ReferenceLine y={calTarget} stroke="#94A3B8" strokeDasharray="4 4" />
-              <Bar dataKey="consumed" fill="#16A34A" radius={[8, 8, 0, 0]} maxBarSize={42} />
+              <Bar dataKey="consumed" fill="var(--color-primary)" radius={[8, 8, 0, 0]} maxBarSize={42} />
             </BarChart>
           </ResponsiveContainer>
         </div>

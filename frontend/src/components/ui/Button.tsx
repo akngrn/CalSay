@@ -20,7 +20,7 @@ export function Button({
 
   const variants = {
     primary:
-      'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] shadow-xs',
+      'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] font-semibold hover:bg-[var(--color-primary-hover)] shadow-xs',
     secondary:
       'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-muted)]',
     ghost:

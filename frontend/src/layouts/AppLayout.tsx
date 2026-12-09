@@ -62,10 +62,10 @@ export function AppLayout() {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)] lg:flex">
         <div className="flex h-16 items-center justify-between border-b border-[var(--color-border)] px-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F9F6E] to-[#0D9488] text-white shadow-sm shadow-emerald-600/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-primary)] text-[var(--color-primary-contrast)] shadow-sm">
               <Leaf className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold tracking-tight">CalSay</span>
+            <span className="font-display text-lg font-bold tracking-tight">CalSay</span>
           </div>
           <div className="flex items-center gap-1">
             <button
@@ -136,10 +136,10 @@ export function AppLayout() {
       {/* Mobile Header */}
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 backdrop-blur lg:hidden">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F9F6E] to-[#0D9488] text-white shadow-sm shadow-emerald-600/20">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--color-primary)] text-[var(--color-primary-contrast)] shadow-sm">
             <Leaf className="h-4 w-4" />
           </div>
-          <span className="text-base font-bold tracking-tight">CalSay</span>
+          <span className="font-display text-base font-bold tracking-tight">CalSay</span>
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -222,7 +222,7 @@ export function AppLayout() {
             <NavLink
               to="/foods"
               aria-label="Besin Ekle"
-              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-primary)] text-white shadow-sm hover:bg-[var(--color-primary-hover)]"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-contrast)] shadow-sm hover:bg-[var(--color-primary-hover)]"
             >
               <Plus className="h-6 w-6" />
             </NavLink>

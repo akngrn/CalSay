@@ -114,19 +114,19 @@ export function ReportsPage() {
           <h2 className="mb-4 text-base font-bold">Günlük Makro Ortalamaları</h2>
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-xl bg-[var(--color-bg)] p-3.5">
-              <span className="text-sm font-medium text-[#3B82F6]">Protein Ortalaması</span>
+              <span className="text-sm font-medium text-[var(--color-protein)]">Protein Ortalaması</span>
               <span className="text-base font-bold tabular-nums">
                 {data?.averages.proteinG ?? 0} g
               </span>
             </div>
             <div className="flex items-center justify-between rounded-xl bg-[var(--color-bg)] p-3.5">
-              <span className="text-sm font-medium text-[#F59E0B]">Karbonhidrat Ortalaması</span>
+              <span className="text-sm font-medium text-[var(--color-carbs)]">Karbonhidrat Ortalaması</span>
               <span className="text-base font-bold tabular-nums">
                 {data?.averages.carbsG ?? 0} g
               </span>
             </div>
             <div className="flex items-center justify-between rounded-xl bg-[var(--color-bg)] p-3.5">
-              <span className="text-sm font-medium text-[#A855F7]">Yağ Ortalaması</span>
+              <span className="text-sm font-medium text-[var(--color-fat)]">Yağ Ortalaması</span>
               <span className="text-base font-bold tabular-nums">
                 {data?.averages.fatG ?? 0} g
               </span>
@@ -153,7 +153,7 @@ export function ReportsPage() {
                   ]}
                   contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }}
                 />
-                <Bar dataKey="calories" fill="#16A34A" radius={[8, 8, 0, 0]} maxBarSize={48} />
+                <Bar dataKey="calories" fill="var(--color-primary)" radius={[8, 8, 0, 0]} maxBarSize={48} />
               </BarChart>
             </ResponsiveContainer>
           </div>

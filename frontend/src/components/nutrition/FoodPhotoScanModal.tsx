@@ -364,9 +364,9 @@ export function FoodPhotoScanModal({
                   <span className="font-bold text-[var(--color-text-primary)]">
                     Toplam: {total.calories} kcal
                   </span>
-                  <span className="text-[#3B82F6]">P: {total.protein}g</span>
-                  <span className="text-[#F59E0B]">K: {total.carbs}g</span>
-                  <span className="text-[#A855F7]">Y: {total.fat}g</span>
+                  <span className="text-[var(--color-protein)]">P: {total.protein}g</span>
+                  <span className="text-[var(--color-carbs)]">K: {total.carbs}g</span>
+                  <span className="text-[var(--color-fat)]">Y: {total.fat}g</span>
                 </div>
               </div>
               <select
@@ -422,9 +422,9 @@ export function FoodPhotoScanModal({
                       <span className="font-semibold text-[var(--color-text-primary)]">
                         {Math.round(item.calories)} kcal
                       </span>
-                      <span className="text-[#3B82F6]">P: {item.protein}g</span>
-                      <span className="text-[#F59E0B]">K: {item.carbs}g</span>
-                      <span className="text-[#A855F7]">Y: {item.fat}g</span>
+                      <span className="text-[var(--color-protein)]">P: {item.protein}g</span>
+                      <span className="text-[var(--color-carbs)]">K: {item.carbs}g</span>
+                      <span className="text-[var(--color-fat)]">Y: {item.fat}g</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       <Button

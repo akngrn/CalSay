@@ -162,15 +162,15 @@ export function DiaryPage() {
             <p className="mt-1 text-xl font-bold tabular-nums">{Math.round(totals.calories)} kcal</p>
           </div>
           <div>
-            <p className="text-xs text-[#3B82F6]">Protein</p>
+            <p className="text-xs text-[var(--color-protein)]">Protein</p>
             <p className="mt-1 text-xl font-bold tabular-nums">{formatNutrient(totals.protein, ' g')}</p>
           </div>
           <div>
-            <p className="text-xs text-[#F59E0B]">Karbonhidrat</p>
+            <p className="text-xs text-[var(--color-carbs)]">Karbonhidrat</p>
             <p className="mt-1 text-xl font-bold tabular-nums">{formatNutrient(totals.carbs, ' g')}</p>
           </div>
           <div>
-            <p className="text-xs text-[#A855F7]">Yağ</p>
+            <p className="text-xs text-[var(--color-fat)]">Yağ</p>
             <p className="mt-1 text-xl font-bold tabular-nums">{formatNutrient(totals.fat, ' g')}</p>
           </div>
         </div>

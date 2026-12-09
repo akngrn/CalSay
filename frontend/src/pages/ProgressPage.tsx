@@ -231,9 +231,9 @@ export function ProgressPage() {
                 <Line
                   type="monotone"
                   dataKey="weightKg"
-                  stroke="#16A34A"
+                  stroke="var(--color-primary)"
                   strokeWidth={2.5}
-                  dot={{ r: 4, fill: '#16A34A' }}
+                  dot={{ r: 4, fill: 'var(--color-primary)' }}
                 />
               </LineChart>
             </ResponsiveContainer>
